@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GITHUB_USERNAME, SITE_EMAIL } from '../consts';
+---
+
+<BaseLayout
+  title="About"
+  description="About Under a Boddhi Tree — functional programming, Rust, TypeScript, Haskell, PureScript, and software engineering."
+>
+  <article>
+    <header class="post-header">
+      <h1 class="post-title">About</h1>
+    </header>
+    <div class="prose">
+      <p>
+        This is my little blog spot for topics ranging from functional
+        programming, programming in Rust, TypeScript, or maybe even Haskell or
+        PureScript. I may meander about topics in software engineering, quality
+        assurance, or management from time to time too.
+      </p>
+      <p>
+        You can find my code on{' '}
+        <a href={`https://github.com/${GITHUB_USERNAME}`}>GitHub</a> or reach
+        me by email at <a href={`mailto:${SITE_EMAIL}`}>{SITE_EMAIL}</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,3 +1,16 @@
-_site
-.sass-cache
-.jekyll-metadata
+# build output
+dist/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# environment variables
+.env
+.env.*
+
+# macOS / Windows
+.DS_Store
+Thumbs.db

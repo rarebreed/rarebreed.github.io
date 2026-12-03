@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  getAllTags,
+  getPostSlug,
+  getPublishedPosts,
+  type BlogPost,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = getAllTags(posts);
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts.filter((post) =>
+        post.data.tags.map((t) => t.toLowerCase()).includes(tag),
+      ),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: BlogPost[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`Tag: #${tag}`}
+  description={`Posts tagged with #${tag}.`}
+>
+  <section class="intro">
+    <h1 class="page-heading">#{tag}</h1>
+    <p class="page-subtitle">
+      {posts.length} {posts.length === 1 ? 'post' : 'posts'} ·{' '}
+      <a href="/tags/">All tags</a>
+    </p>
+  </section>
+
+  <ul class="post-list">
+    {
+      posts.map((post) => (
+        <li class="post-item">
+          <div class="post-item-row">
+            <a class="post-item-title" href={`/posts/${getPostSlug(post.id)}/`}>
+              {post.data.title}
+            </a>
+            <time
+              class="post-item-date"
+              datetime={post.data.pubDate.toISOString()}
+            >
+              {formatDate(post.data.pubDate)}
+            </time>
+          </div>
+          {post.data.tags.length > 0 && (
+            <div class="tag-list">
+              {post.data.tags.map((t) => (
+                <a class="tag-pill" href={`/tags/${t}/`}>
+                  #{t}
+                </a>
+              ))}
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { formatDate, getPostSlug, getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+
+const postsByYear = posts.reduce<Array<{ year: number; items: typeof posts }>>(
+  (acc, post) => {
+    const year = post.data.pubDate.getUTCFullYear();
+    const existing = acc.find((group) => group.year === year);
+    if (existing) {
+      existing.items.push(post);
+    } else {
+      acc.push({ year, items: [post] });
+    }
+    return acc;
+  },
+  [],
+);
+---
+
+<BaseLayout description={SITE_DESCRIPTION}>
+  <section class="intro">
+    <h1 class="page-heading">{SITE_TITLE}</h1>
+    <p class="page-subtitle">{SITE_DESCRIPTION}</p>
+  </section>
+
+  {
+    postsByYear.map(({ year, items }) => (
+      <section class="year-group" aria-labelledby={`year-${year}`}>
+        <h2 class="year-heading" id={`year-${year}`}>
+          {year}
+        </h2>
+        <ul class="post-list">
+          {items.map((post) => (
+            <li class="post-item">
+              <div class="post-item-row">
+                <a
+                  class="post-item-title"
+                  href={`/posts/${getPostSlug(post.id)}/`}
+                >
+                  {post.data.title}
+                </a>
+                <time
+                  class="post-item-date"
+                  datetime={post.data.pubDate.toISOString()}
+                >
+                  {formatDate(post.data.pubDate)}
+                </time>
+              </div>
+              {post.data.tags.length > 0 && (
+                <div class="tag-list">
+                  {post.data.tags.map((tag) => (
+                    <a class="tag-pill" href={`/tags/${tag}/`}>
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</BaseLayout>
